@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumia Token Radar — pre-token protocols ranked by implied launch value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <p class="eyebrow">Lumia Token Radar · sealed DefiLlama snapshot · 2026-11-14</p>
+    <h1>Which protocols launch next — and what would the token be worth?</h1>
+    <p class="sub">Every protocol that still records no token, ranked by an implied launch value fitted on the snapshot's own live-token comparables. Uncertainty bands, rank stability and a costed farm plan on every row. No launch dates are claimed: the snapshot holds none.</p>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</header>
+
+<main>
+  <section class="panel" id="method">
+    <h2>How to read this board</h2>
+    <div class="cols">
+      <div>
+        <h3>The value model</h3>
+        <p id="formula"></p>
+        <p>The curve is fitted on every run from the protocols that already trade — never from a hardcoded list of names. Terms stay only if the holdout says they earn their place — the ablation table shows the evidence.</p>
+      </div>
+      <div>
+        <h3>Validation, printed not promised</h3>
+        <p id="validation"></p>
+        <table class="mini" id="ablation"></table>
+      </div>
+      <div>
+        <h3>Farm economics</h3>
+        <p>Each plan is costed: gas by main chain, capital by TVL tier, six dated steps. Expected value assumes qualifying farmers collectively capture 1% of implied value across 50,000 wallets — an explicit, conservative assumption you can disagree with. EV/hour floors at zero; a plan that cannot pay for its gas says so.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Search name or slug…" aria-label="Search">
+      <select id="cat" aria-label="Category"></select>
+      <select id="chain" aria-label="Chain"></select>
+      <label class="check"><input type="checkbox" id="watchOnly"> Watchlist only</label>
+      <select id="sort" aria-label="Sort">
+        <option value="implied">Sort: implied value</option>
+        <option value="readiness">Sort: launch readiness</option>
+        <option value="ev">Sort: farm EV/hour</option>
+        <option value="tvl">Sort: TVL</option>
+      </select>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="tablewrap">
+      <table id="board">
+        <thead><tr>
+          <th>#</th><th>Protocol</th><th>Category</th><th>TVL</th><th>Implied value</th>
+          <th>Band</th><th>Rank range</th><th>Readiness</th><th>Farm EV/h</th><th></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="comparePanel" hidden>
+    <h2>Side by side</h2>
+    <div class="compare" id="compare"></div>
+  </section>
+
+  <section class="panel">
+    <h2>What this radar refuses to do</h2>
+    <ul class="refusals">
+      <li>No launch dates: the snapshot has none, so no countdown is invented.</li>
+      <li>No name is special-cased: the same function scores every row.</li>
+      <li>Wrapped, staked and versioned products are excluded by rule, and the funnel counts are printed above.</li>
+      <li>Implied value is a comparables estimate, not a promise: the band and the rank range show how much the model itself trusts each row.</li>
+    </ul>
+  </section>
+</main>
+
+<aside id="detail" hidden aria-label="Protocol detail">
+  <button id="closeDetail" aria-label="Close">×</button>
+  <div id="detailBody"></div>
+</aside>
+
+<footer>
+  <p>Lumia Token Radar · model lumia-radar-1 · Built for make.fun token-radar-01 · Research tool, not financial advice.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
