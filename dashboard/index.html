@@ -1,91 +1,130 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lumia Token Radar — pre-token protocols ranked by implied launch value</title>
+<title>Token Radar — Pre-token protocols by implied value</title>
+<meta name="description" content="A research board ranking pre-token protocols by model-implied value, with uncertainty bands, bootstrap rank ranges, readiness scores, and costed farm plans.">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <header class="hero">
-  <div class="hero-in">
-    <p class="eyebrow">Lumia Token Radar · sealed DefiLlama snapshot · 2026-11-14</p>
-    <h1>Which protocols launch next — and what would the token be worth?</h1>
-    <p class="sub">Every protocol that still records no token, ranked by an implied launch value fitted on the snapshot's own live-token comparables. Uncertainty bands, rank stability and a costed farm plan on every row. No launch dates are claimed: the snapshot holds none.</p>
-    <div class="kpis" id="kpis"></div>
-  </div>
+  <p class="eyebrow">Token Radar · Snapshot 2026-11-14 · Model lumia-radar-1</p>
+  <h1>Pre-token protocols ranked by implied value</h1>
+  <p class="sub">This board ranks protocols that have no live token yet by the value the market implies for comparable live-token protocols of similar size, adjusted for recent growth and maturity. Every value carries an uncertainty band and a bootstrap rank range, so you can see how much trust each rank deserves. No launch dates are invented, and no protocol receives a hand-tuned score.</p>
+  <div id="kpis" class="kpis" aria-live="polite"></div>
 </header>
 
 <main>
-  <section class="panel" id="method">
-    <h2>How to read this board</h2>
+  <section class="how" aria-labelledby="how-title">
+    <h2 id="how-title">How to read this board</h2>
     <div class="cols">
-      <div>
-        <h3>The value model</h3>
-        <p id="formula"></p>
-        <p>The curve is fitted on every run from the protocols that already trade — never from a hardcoded list of names. Terms stay only if the holdout says they earn their place — the ablation table shows the evidence.</p>
+      <div class="col">
+        <h3>The model</h3>
+        <p id="formula">Loading the fitted model…</p>
+        <p>Implied value answers one narrow question: if this protocol had a token priced like similar live-token protocols, what market value would its current size suggest? It is a sizing yardstick, not a forecast.</p>
       </div>
-      <div>
-        <h3>Validation, printed not promised</h3>
-        <p id="validation"></p>
-        <table class="mini" id="ablation"></table>
+      <div class="col">
+        <h3>Validation</h3>
+        <p id="validation">Loading holdout validation…</p>
+        <table id="ablation">
+          <thead>
+            <tr><th>Variant</th><th>Holdout MAPE</th></tr>
+          </thead>
+          <tbody id="ablationBody"></tbody>
+        </table>
+        <p>Lower MAPE is better. The ablation table shows what happens to held-out error when each model term changes, including the category adjustment that was tested and left out.</p>
       </div>
-      <div>
+      <div class="col">
         <h3>Farm economics</h3>
-        <p>Each plan is costed: gas by main chain, capital by TVL tier, six dated steps. Expected value assumes qualifying farmers collectively capture 1% of implied value across 50,000 wallets — an explicit, conservative assumption you can disagree with. EV/hour floors at zero; a plan that cannot pay for its gas says so.</p>
+        <p id="farmAssumption">Expected farm value assumes 1% of implied value shared across 50,000 wallets; EV per hour is (expected − cost) / hours, floored at 0.</p>
+        <p>Each protocol carries a costed, step-by-step farm plan with gas, capital, and time estimates. Treat the EV column as a planning comparison under one stated assumption — most protocols will never launch a token, and no airdrop is promised.</p>
       </div>
     </div>
   </section>
 
-  <section class="panel">
+  <section class="board-section" aria-labelledby="board-title">
+    <h2 id="board-title">The board</h2>
     <div class="toolbar">
-      <input id="q" type="search" placeholder="Search name or slug…" aria-label="Search">
-      <select id="cat" aria-label="Category"></select>
-      <select id="chain" aria-label="Chain"></select>
-      <label class="check"><input type="checkbox" id="watchOnly"> Watchlist only</label>
-      <select id="sort" aria-label="Sort">
-        <option value="implied">Sort: implied value</option>
-        <option value="readiness">Sort: launch readiness</option>
-        <option value="ev">Sort: farm EV/hour</option>
-        <option value="tvl">Sort: TVL</option>
-      </select>
+      <label class="field">
+        <span>Search</span>
+        <input id="q" type="search" placeholder="Protocol name or slug" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>Category</span>
+        <select id="cat">
+          <option value="">All categories</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Chain</span>
+        <select id="chain">
+          <option value="">All chains</option>
+        </select>
+      </label>
+      <label class="field watch-field">
+        <span>Watchlist</span>
+        <span class="watch-toggle"><input id="watchOnly" type="checkbox"> Watchlist only</span>
+      </label>
+      <label class="field">
+        <span>Sort by</span>
+        <select id="sort">
+          <option value="implied">Implied value</option>
+          <option value="readiness">Readiness</option>
+          <option value="ev">Farm EV/h</option>
+          <option value="tvl">TVL</option>
+        </select>
+      </label>
     </div>
-    <p class="count" id="count"></p>
-    <div class="tablewrap">
+    <p id="count" class="count" aria-live="polite"></p>
+    <div class="table-wrap">
       <table id="board">
-        <thead><tr>
-          <th>#</th><th>Protocol</th><th>Category</th><th>TVL</th><th>Implied value</th>
-          <th>Band</th><th>Rank range</th><th>Readiness</th><th>Farm EV/h</th><th></th>
-        </tr></thead>
-        <tbody></tbody>
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Protocol</th>
+            <th scope="col">Category</th>
+            <th scope="col">TVL</th>
+            <th scope="col">Implied value</th>
+            <th scope="col">Band</th>
+            <th scope="col">Rank range</th>
+            <th scope="col">Readiness</th>
+            <th scope="col">Farm EV/h</th>
+            <th scope="col">Compare</th>
+          </tr>
+        </thead>
+        <tbody id="boardBody"></tbody>
       </table>
     </div>
+    <p class="hint">Select any row for the full breakdown and farm plan. Pin up to three protocols to compare them side by side.</p>
   </section>
 
-  <section class="panel" id="comparePanel" hidden>
-    <h2>Side by side</h2>
-    <div class="compare" id="compare"></div>
+  <section id="comparePanel" class="compare-panel" hidden aria-labelledby="compare-title">
+    <h2 id="compare-title">Compare pinned protocols</h2>
+    <div id="compare" class="compare-grid"></div>
   </section>
 
-  <section class="panel">
-    <h2>What this radar refuses to do</h2>
-    <ul class="refusals">
-      <li>No launch dates: the snapshot has none, so no countdown is invented.</li>
-      <li>No name is special-cased: the same function scores every row.</li>
-      <li>Wrapped, staked and versioned products are excluded by rule, and the funnel counts are printed above.</li>
-      <li>Implied value is a comparables estimate, not a promise: the band and the rank range show how much the model itself trusts each row.</li>
+  <section class="refuses" aria-labelledby="refuses-title">
+    <h2 id="refuses-title">What this radar refuses to do</h2>
+    <ul>
+      <li><strong>No invented launch dates.</strong> A high implied value says nothing about when, or whether, a token will launch. This board never prints a launch or airdrop date it cannot know.</li>
+      <li><strong>No per-name special-casing.</strong> Every protocol is valued by the same formula. The watchlist only marks protocols to track; it never changes a protocol's value, band, or readiness.</li>
+      <li><strong>Rule-based exclusions only.</strong> Live tokens, exchanges, bridges, staking wrappers, versioned redeployments, and similar listings are removed by published rules, never hand-picked. The funnel below shows how the snapshot narrows to this board.</li>
+      <li><strong>Estimates stay labelled as estimates.</strong> Implied value is a model estimate, not a price. Always read it together with its band and bootstrap rank range before drawing conclusions.</li>
     </ul>
+    <p id="funnel" class="funnel"></p>
   </section>
 </main>
 
-<aside id="detail" hidden aria-label="Protocol detail">
-  <button id="closeDetail" aria-label="Close">×</button>
+<aside id="detail" class="detail" hidden aria-labelledby="detail-title">
+  <button id="closeDetail" class="close-detail" type="button">Close</button>
   <div id="detailBody"></div>
 </aside>
 
 <footer>
-  <p>Lumia Token Radar · model lumia-radar-1 · Built for make.fun token-radar-01 · Research tool, not financial advice.</p>
+  <p>Model <strong>lumia-radar-1</strong> · Snapshot 2026-11-14 · Research tool, not financial advice. Implied values are estimates with uncertainty bands; verify every claim on official protocol pages before acting, and never pay anyone to claim an airdrop.</p>
 </footer>
+
 <script src="../data.js"></script>
 <script src="app.js"></script>
 </body>
